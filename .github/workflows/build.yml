@@ -61,13 +61,27 @@ jobs:
           export ACTUAL_XCODE=$(xcodebuild -version | head -n1 | awk '{print $2}')
           python3 -c "import json,os; p='versions.json'; d=json.load(open(p)); d['xcode']=os.environ['ACTUAL_XCODE']; d['deploy_xcode']=os.environ['ACTUAL_XCODE']; json.dump(d,open(p,'w'),indent=4)"
           python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+          # Renew the checked-in self-signed profiles solely for this unsigned CI build.
+          profile_plist="$(mktemp)"
+          for profile in build-system/fake-codesigning/profiles/*.mobileprovision; do
+            security cms -D -i "$profile" > "$profile_plist"
+            python3 - "$profile_plist" <<'PY'
+          import datetime, pathlib, plistlib, sys
+          path = pathlib.Path(sys.argv[1])
+          profile = plistlib.loads(path.read_bytes())
+          now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+          profile["CreationDate"] = now
+          profile["ExpirationDate"] = now + datetime.timedelta(days=7)
+          path.write_bytes(plistlib.dumps(profile))
+          PY
+            security cms -S -k temp.keychain -N "Apple Distribution: Telegram FZ-LLC (C67CF9S4VU)" -i "$profile_plist" -o "$profile"
+          done
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="$BAZEL_USER_ROOT" \
             build \
             --configurationPath="build-system/appstore-configuration.json" \
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=release_arm64 \
-            --disableProvisioningProfiles \
             --outputBuildArtifactsPath=build/artifacts \
             --buildNumber="$BUILD_NUMBER"
 
