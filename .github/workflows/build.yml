@@ -58,6 +58,8 @@ jobs:
           echo "BUILD_NUMBER=$(echo $BUILD_NUMBER)" >> $GITHUB_ENV
           echo "APP_VERSION=$(echo $APP_VERSION)" >> $GITHUB_ENV
 
+          export ACTUAL_XCODE=$(xcodebuild -version | head -n1 | awk '{print $2}')
+          python3 -c "import json,os; p='versions.json'; d=json.load(open(p)); d['xcode']=os.environ['ACTUAL_XCODE']; d['deploy_xcode']=os.environ['ACTUAL_XCODE']; json.dump(d,open(p,'w'),indent=4)"
           python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="$BAZEL_USER_ROOT" \
