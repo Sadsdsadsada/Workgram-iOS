@@ -1,0 +1,13 @@
+{
+	"bundle_id": "ph.telegra.Telegraph",
+	"api_id": "36739125",
+	"api_hash": "cf1dd6c490cde4663d2f9e3a42676857",
+	"team_id": "C67CF9S4VU",
+	"is_internal_build": "false",
+	"is_appstore_build": "true",
+	"appstore_id": "686449807",
+	"app_specific_url_scheme": "tg",
+	"premium_iap_product_id": "org.telegram.telegramPremium.monthly",
+	"enable_siri": true,
+	"enable_icloud": true
+}
